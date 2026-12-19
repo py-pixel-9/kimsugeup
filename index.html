@@ -191,7 +191,7 @@
 /* ===== 설정 =====
    ENDPOINT: 구글 시트 Apps Script 웹 앱 주소(apps_script.gs 배포 후 받은 /exec 주소).
    비어 있으면 실제 저장은 되지 않고 안내 문구만 뜬다. 화면 흐름만 볼 때는 주소 뒤에 ?demo=1 */
-const CONFIG = { ENDPOINT: "" };
+const CONFIG = { ENDPOINT: "https://script.google.com/macros/s/AKfycbwNCSg-93wPNKc9od13ADEsXdbyVvKDRJizpKWy2IR-2Z2t2m-qFNH5S5riFmAhi9zxHg/exec" };
 const DEMO = new URLSearchParams(location.search).get("demo") === "1";
 
 /* ===== 화면 전환 (주소의 #apply 로 뒤로가기 지원) ===== */
