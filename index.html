@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>김수급 주식노트 | 매일 업데이트되는 재료노트</title>
-<meta name="description" content="매일 달라지는 재료와 상황에 맞는 매매 방법을 재료노트로 정리해 구독자에게 무료로 보내 드립니다.">
+<title>김수급 재료노트 | 오늘의 재료, 어떤 종목으로 이어질까</title>
+<meta name="description" content="김수급이 재료를 어떻게 해석하고 어떤 종목과 연결하는지, 구독자에게 매일 무료로 보내 드립니다.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -50,6 +50,36 @@
   .sticky .btn{max-width:520px;margin:0 auto}
   .note{font-size:13.5px;color:var(--sub);margin-top:10px;text-align:center}
 
+  /* 넘어가는 재료노트 */
+  .flip{position:relative;margin:26px -20px 0;overflow:hidden;padding:6px 0 14px;touch-action:pan-y;cursor:grab}
+  .track{display:flex;will-change:transform;transition:transform .7s cubic-bezier(.3,.8,.3,1)}
+  .track.jump{transition:none}
+  .pg{flex:none;width:276px;margin:0 7px;border:1.5px solid var(--green);border-radius:12px;overflow:hidden;background:#fff;box-shadow:4px 4px 0 var(--green);opacity:.45;transform:scale(.95);transition:opacity .7s,transform .7s}
+  .track.jump .pg{transition:none}
+  .pg.on{opacity:1;transform:none}
+  .pg img{display:block;width:100%;height:auto;aspect-ratio:720/1020;pointer-events:none;user-select:none}
+  .dots{display:flex;justify-content:center;gap:7px;margin-top:4px}
+  .dots i{width:7px;height:7px;border-radius:50%;background:var(--green);opacity:.22;transition:opacity .3s,width .3s;border-radius:4px}
+  .dots i.on{opacity:1;width:20px}
+
+  /* 재료 → 종목 연결 */
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+  .tabs button{font:inherit;font-size:15px;font-weight:700;min-height:46px;padding:6px 4px;border:1.5px solid var(--green);border-radius:12px;background:#fff;color:var(--ink);cursor:pointer}
+  .tabs button[aria-selected=true]{background:var(--green);color:#fff}
+  .tabs button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .case dl{margin:0}
+  .case dt{font-size:13px;font-weight:800;color:var(--gold-text)}
+  .case dd{margin:2px 0 0;font-size:16px}
+  .case dd.big{font-size:18px;font-weight:800;letter-spacing:-.02em;line-height:1.4}
+  .case dd + dt{margin-top:16px}
+  .row{display:grid;grid-template-columns:68px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line);align-items:baseline}
+  .row:first-child{margin-top:8px}
+  .row b{font-size:14px;color:var(--green)}
+  .row ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15.5px;font-weight:600}
+  .row li{white-space:nowrap}
+  .up{color:#C0392B;font-weight:700} .dn{color:#2559B5;font-weight:700}
+  .date{font-size:13px;color:var(--sub);margin:6px 0 0 !important}
+
   /* 신청 화면 */
   .back{background:none;border:0;font:inherit;font-size:15px;color:var(--sub);padding:6px 0;cursor:pointer}
   .field{margin-top:22px}
@@ -73,8 +103,8 @@
   .done .ok{width:64px;height:64px;border-radius:50%;background:var(--green);color:#fff;font-size:32px;display:grid;place-items:center;margin:0 auto 18px}
   .done h1{font-size:26px}
   [hidden]{display:none !important}
-  @media (min-width:600px){ h1{font-size:36px} .wrap{padding-top:44px} }
-  @media (prefers-reduced-motion:reduce){ .btn{transition:none} }
+  @media (min-width:600px){ h1{font-size:36px} .wrap{padding-top:44px} .pg{width:330px} .flip{-webkit-mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)} }
+  @media (prefers-reduced-motion:reduce){ .btn,.track,.pg{transition:none} }
 </style>
 </head>
 <body>
@@ -84,14 +114,62 @@
   <div class="brand"><i></i>김수급 주식노트</div>
 
   <span class="tag">구독자 한정 · 무료</span>
-  <h1>재료는 매일 바뀝니다<br><mark>재료노트도 매일</mark> 업데이트합니다</h1>
-  <p class="lead">시장을 움직이는 재료는 매번 다르고, 상황에 따라 매매 방법도 달라집니다. 오늘 어떤 재료에 집중해야 하는지, 김수급이 매일 정리해서 보내 드립니다.</p>
+  <h1>오늘의 재료,<br><mark>어떤 종목으로</mark> 이어질까</h1>
+  <p class="lead">김수급이 재료를 어떻게 해석하고 어떤 종목과 연결하는지, 재료노트로 매일 공유해 드립니다.</p>
+
+  <div class="flip" id="flip" aria-label="재료노트 미리보기">
+    <div class="track" id="track">
+      <div class="pg"><img src="note/1.webp" width="720" height="1020" alt="12월 8일 재료노트 표지와 오늘의 재료 5" draggable="false"></div>
+      <div class="pg"><img src="note/2.webp" width="720" height="1020" alt="재료 1 LG에너지솔루션 공장 재가동" draggable="false"></div>
+      <div class="pg"><img src="note/3.webp" width="720" height="1020" alt="놓치기 쉬운 것과 다음에 볼 것" draggable="false"></div>
+      <div class="pg"><img src="note/4.webp" width="720" height="1020" alt="재료 3 반도체 목표가" draggable="false"></div>
+      <div class="pg"><img src="note/5.webp" width="720" height="1020" alt="재료 4 철강주 종목 표" draggable="false"></div>
+      <div class="pg"><img src="note/6.webp" width="720" height="1020" alt="재료 5 지주사 종목 표" draggable="false"></div>
+    </div>
+  </div>
+  <div class="dots" id="dots" aria-hidden="true"></div>
 
   <section>
-    <h2>김수급 주식노트는</h2>
-    <div class="card">
-      <p>한국 주식을 재료와 수급으로 읽는 채널입니다. 무슨 일이 있었는지, 그 종목에 실제로 돈이 들어왔는지, 지금 가격이 어디쯤인지를 차례로 봅니다.</p>
-      <p>영상에서는 종목 몇 개만 다룰 수 있습니다. 매일 바뀌는 재료는 재료노트에 따로 정리합니다.</p>
+    <h2>재료 하나를 이렇게 연결합니다</h2>
+    <div class="tabs" role="tablist"><button type="button" role="tab" id="t0" aria-controls="c0" aria-selected="true">해킹</button><button type="button" role="tab" id="t1" aria-controls="c1" aria-selected="false">철강</button><button type="button" role="tab" id="t2" aria-controls="c2" aria-selected="false">지주사</button></div>
+    <div class="card case" role="tabpanel" id="c0" aria-labelledby="t0">
+      <dl>
+        <dt>재료</dt><dd class="big">LG에너지솔루션, 해킹으로 멈춘 공장 15곳 중 13곳 재가동</dd>
+        <dt>김수급의 해석</dt><dd>공장이 다시 돌면서 이차전지가 올랐습니다. 전날 상한가로 몰렸던 보안주는 하루 만에 갈렸습니다.</dd>
+        <dt>연결되는 종목</dt>
+        <dd>
+          <div class="row"><b>대장</b><ul><li>LG에너지솔루션 <span class="up">+8%</span></li><li>포스코퓨처엠 <span class="up">+9%</span></li></ul></div>
+          <div class="row"><b>번진 곳</b><ul><li>에코프로비엠 <span class="up">+12%</span></li><li>LG화학 <span class="up">+10%</span></li></ul></div>
+          <div class="row"><b>식은 곳</b><ul><li>지니언스 <span class="dn">-7%</span></li><li>한국정보인증 <span class="up">+1%</span></li></ul></div>
+        </dd>
+      </dl>
+      <p class="date">12월 8일 종가 기준</p>
+    </div>
+    <div class="card case" role="tabpanel" id="c1" aria-labelledby="t1" hidden>
+      <dl>
+        <dt>재료</dt><dd class="big">철강 원료값 8% 하락, 증권사는 실적 회복 전망</dd>
+        <dt>김수급의 해석</dt><dd>원료값이 내리면 철강사가 남기는 돈이 늘어납니다. 여기에 주가가 자산보다 싸다는 점이 같이 붙었습니다.</dd>
+        <dt>연결되는 종목</dt>
+        <dd>
+          <div class="row"><b>대장</b><ul><li>현대제철 <span class="up">+12%</span></li><li>POSCO홀딩스 <span class="up">+8%</span></li></ul></div>
+          <div class="row"><b>번진 곳</b><ul><li>세아제강지주 <span class="up">+10%</span></li><li>세아제강 <span class="up">+8%</span></li><li>동국제강 <span class="up">+7%</span></li></ul></div>
+          <div class="row"><b>덜 오른 곳</b><ul><li>세아베스틸지주 <span class="up">+4%</span></li></ul></div>
+        </dd>
+      </dl>
+      <p class="date">12월 8일 종가 기준</p>
+    </div>
+    <div class="card case" role="tabpanel" id="c2" aria-labelledby="t2" hidden>
+      <dl>
+        <dt>재료</dt><dd class="big">주가를 일부러 낮게 두지 못하게 하는 법, 국회 통과</dd>
+        <dt>김수급의 해석</dt><dd>주가가 낮게 눌려 있던 지주사로 기대가 모였습니다. 이틀째 오르면서 먼저 식는 종목도 나왔습니다.</dd>
+        <dt>연결되는 종목</dt>
+        <dd>
+          <div class="row"><b>대장</b><ul><li>HD현대 <span class="up">+8%</span></li></ul></div>
+          <div class="row"><b>번진 곳</b><ul><li>오리온홀딩스 <span class="up">+10%</span></li><li>DL <span class="up">+10%</span></li><li>롯데지주 <span class="up">+8%</span></li></ul></div>
+          <div class="row"><b>식은 곳</b><ul><li>GS <span class="up">+3%</span></li></ul></div>
+        </dd>
+      </dl>
+      <p class="date">12월 8일 종가 기준</p>
     </div>
   </section>
 
@@ -101,15 +179,22 @@
       <div class="card">
         <div class="num">1</div>
         <div>
-          <h3>오늘 집중할 재료 <span class="free">무료</span></h3>
-          <p>그날 시장을 움직이는 재료와 테마, 관련 종목을 정리합니다.</p>
+          <h3>재료 해석</h3>
+          <p>무슨 일이 있었고, 시장이 그걸 왜 재료로 받아들였는지 풀어 드립니다.</p>
         </div>
       </div>
       <div class="card">
         <div class="num">2</div>
         <div>
-          <h3>상황에 맞는 매매 방법 <span class="free">무료</span></h3>
-          <p>재료가 막 나온 날과 이미 많이 오른 날은 매매 방법이 다릅니다. 지금은 어떤 상황인지 같이 적어 드립니다.</p>
+          <h3>종목 연결</h3>
+          <p>먼저 움직인 대장, 뒤따라 번진 곳, 이미 식은 곳으로 나눕니다. 어느 자리인지에 따라 매매 방법도 달라집니다.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="num">3</div>
+        <div>
+          <h3>다음에 볼 날짜</h3>
+          <p>실적 발표나 공시처럼 재료가 다시 움직일 수 있는 날을 적어 둡니다.</p>
         </div>
       </div>
     </div>
@@ -206,6 +291,41 @@ document.getElementById("goApply").addEventListener("click", () => { location.ha
 document.getElementById("goBack").addEventListener("click", () => { history.length > 1 ? history.back() : (location.hash = ""); });
 window.addEventListener("hashchange", route);
 route();
+
+/* ===== 재료노트 넘기기: 2.6초마다 오른쪽 다음 장, 끝나면 처음으로 이어진다. 손으로 밀어도 넘어간다 ===== */
+(() => {
+  const flip = document.getElementById("flip"), track = document.getElementById("track"), dots = document.getElementById("dots");
+  const n = track.children.length;
+  [...track.children].forEach(p => { const c = p.cloneNode(true); c.setAttribute("aria-hidden","true"); track.append(c); });
+  [...track.children].slice(0, n).forEach(p => { const c = p.cloneNode(true); c.setAttribute("aria-hidden","true"); track.append(c); });
+  const pages = [...track.children];
+  for (let k = 0; k < n; k++) dots.append(document.createElement("i"));
+  let i = n, timer = 0, x0 = null, dx = 0;
+  const step = () => pages[1].offsetLeft - pages[0].offsetLeft;
+  const base = () => (flip.clientWidth - pages[0].offsetWidth) / 2 - pages[0].offsetLeft - i * step();
+  function draw(jump, extra = 0){
+    track.classList.toggle("jump", jump);
+    track.style.transform = `translateX(${base() + extra}px)`;
+    pages.forEach((p, k) => p.classList.toggle("on", k === i));
+    [...dots.children].forEach((d, k) => d.classList.toggle("on", k === i % n));
+    if (jump) void track.offsetWidth;
+  }
+  function wrap(){ if (i >= 2 * n) { i -= n; draw(true); } else if (i < n) { i += n; draw(true); } }
+  function go(d){ wrap(); i += d; draw(false); }
+  function play(){ clearInterval(timer); timer = setInterval(() => { if (!document.hidden && flip.clientWidth) go(1); }, 2600); }
+  flip.addEventListener("pointerdown", e => { x0 = e.clientX; dx = 0; clearInterval(timer); wrap(); });
+  window.addEventListener("pointermove", e => { if (x0 !== null) { dx = e.clientX - x0; draw(true, dx); } });
+  const end = () => { if (x0 === null) return; x0 = null; if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); else draw(false); play(); };
+  window.addEventListener("pointerup", end); window.addEventListener("pointercancel", end);
+  new ResizeObserver(() => { if (flip.clientWidth) draw(true); }).observe(flip);
+  draw(true); play();
+})();
+
+/* ===== 재료 예시 탭 ===== */
+document.querySelectorAll(".tabs button").forEach((t, k, all) => t.addEventListener("click", () => all.forEach((o, j) => {
+  o.setAttribute("aria-selected", j === k ? "true" : "false");
+  document.getElementById("c" + j).hidden = j !== k;
+})));
 
 /* ===== 연락처: 숫자만, 자동 하이픈 ===== */
 const form = document.getElementById("leadForm");
